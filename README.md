@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="results/report.pdf"><strong>Отчёт PDF</strong></a> ·
+  <a href="https://www.overleaf.com/docs?engine=xelatex&amp;snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Flilnacl%2Fmultihop-graphrag%2Fmain%2Fresults%2Foverleaf.zip"><strong>Открыть в Overleaf</strong></a> ·
   <a href="#запуск">Запуск</a> ·
   <a href="results/metrics.csv">105 измерений</a> ·
   <a href="results/evidence.csv">Проверка фактов</a> ·
@@ -96,9 +97,15 @@ Recall измеряет долю найденных эталонных URL, Hit 
 
 [Разбиение](results/folds.csv) · [Ранги по вопросам](results/rankings.jsonl) · [Типы вопросов](results/by_type.csv) · [Парные интервалы](results/bootstrap.csv) · [Строгая проверка](results/audit.csv) · [Интервалы строгой проверки](results/audit_bootstrap.csv)
 
+## Отчёт и графики
+
+[PDF](results/report.pdf) · [Проект для Overleaf](results/overleaf.zip) · [Исходники XeLaTeX](report/main.tex)
+
+В архив входят шесть разделов отчёта, шрифты DejaVu Sans и редактируемые схемы TikZ. Основной файл — `main.tex`, компилятор — XeLaTeX. Команда `make report` обновляет графики из CSV, собирает архив и PDF. Для локальной сборки нужен Tectonic или latexmk с XeLaTeX.
+
 ## Запуск
 
-Python 3.14, curl и make. Проверено на macOS arm64, CPU. При первой сборке загружаются [фиксированные ревизии](assets.py) корпуса и BGE, зависимости и словарь токенизатора. Ключи API не требуются.
+Python 3.14, curl и make. Полный эксперимент можно запустить без TeX. Проверено на macOS arm64, CPU. При первой сборке загружаются [фиксированные ревизии](assets.py) корпуса и BGE, зависимости и словарь токенизатора. Ключи API не требуются.
 
 ```bash
 git clone https://github.com/lilnacl/multihop-graphrag.git

@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1mm,y=1mm, every node/.style={font=\fontsize{9}{11}\selectfont},
+ pub/.style={fill=pale,rounded corners=3pt,minimum width=38mm,minimum height=10mm},
+ doc/.style={fill=navy,text=white,rounded corners=3pt,minimum width=34mm,minimum height=10mm},
+ ent/.style={fill=mint,text=teal,rounded corners=3pt,minimum width=34mm,minimum height=10mm}]
+\path[use as bounding box] (0,-2) rectangle (172,59);
+\foreach \x/\t in {20/ИЗДАНИЕ,86/СТАТЬЯ,153/СУЩНОСТЬ}
+ \node[text=muted] at (\x,54){\meta{\t}};
+\foreach \y/\id/\publisher/\entity in {42/11/TechCrunch/SBF,25/226/CNBC/FTX,8/121/The Verge/Bahamas}{
+ \node[pub] (p\id) at (20,\y){\publisher};
+ \node[doc] (d\id) at (86,\y){№ \id};
+ \node[ent] (e\id) at (153,\y){\textbf{\entity}};
+ \draw[->,muted] (d\id.west) -- (p\id.east);
+}
+\foreach \a/\b in {11/11,226/11,226/121,121/121}
+ \draw[->,muted!65,thick] (d\a.east) to[out=0,in=180] (e\b.west);
+\foreach \a in {11,226,121}
+ \draw[->,teal,very thick] (d\a.east) to[out=0,in=180] (e226.west);
+\end{tikzpicture}\par

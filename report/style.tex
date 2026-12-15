@@ -1,0 +1,31 @@
+\definecolor{navy}{HTML}{102A43}
+\definecolor{teal}{HTML}{007768}
+\definecolor{mint}{HTML}{E0F5EF}
+\definecolor{pale}{HTML}{F0F5F9}
+\definecolor{ink}{HTML}{314D64}
+\definecolor{muted}{HTML}{526C80}
+\definecolor{border}{HTML}{DCE6ED}
+\definecolor{orange}{HTML}{B75215}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.32}
+\renewcommand{\normalsize}{\fontsize{10.3}{14.7}\selectfont}
+\AtBeginDocument{\normalsize\raggedright\color{ink}}
+\newcommand{\meta}[1]{{\fontsize{8.5}{11}\selectfont\bfseries #1}}
+\newcommand{\startpage}[2]{%
+  {\color{teal}\meta{MULTIHOP-RAG  /  ПОИСК ПО ГРАФУ}}\hfill{\color{muted}\meta{#1}}\par
+  \vspace{2mm}{\color{border}\hrule height .9pt}\vspace{7mm}
+  {\fontsize{21}{26}\selectfont\bfseries\color{navy}#2\par}\vspace{3mm}}
+\newcommand{\finishpage}{\par\vfill{\color{border}\hrule height .8pt}\vspace{2.3mm}
+  {\fontsize{8.3}{10}\selectfont\color{muted}\href{https://github.com/lilnacl/multihop-graphrag}{lilnacl / multihop-graphrag}\hfill 609 статей\quad /\quad 2\,556 вопросов\hfill\textbf{0\thepage\quad /\quad 06}}\par\newpage}
+\newcommand{\sectiontitle}[1]{\par\vspace{4.5mm}{\fontsize{13.4}{17}\selectfont\bfseries\color{navy}#1\par}\vspace{2.2mm}}
+\newcommand{\minor}[1]{{\fontsize{9.1}{13}\selectfont\color{muted}#1\par}}
+\newcommand{\key}[1]{{\color{teal}\bfseries #1}}
+\newcommand{\stat}[2]{\begingroup\setlength{\fboxsep}{3.5mm}\colorbox{pale}{\begin{minipage}[c][15mm]{.271\linewidth}
+{\fontsize{18}{21}\selectfont\color{teal}\bfseries #1\par}\vspace{1.4mm}
+{\fontsize{8.5}{10}\selectfont\color{muted}#2}\end{minipage}}\endgroup}
+\newcommand{\callout}[2]{\par\vspace{4mm}\begingroup\setlength{\fboxsep}{4mm}\colorbox{mint}{\begin{minipage}{\dimexpr\linewidth-8mm}\key{#1}\par\vspace{1.5mm}{\fontsize{9.7}{14}\selectfont\color{navy}#2\par}\end{minipage}}\endgroup\par}
+\newenvironment{matrixdata}[1]{\par\begingroup\fontsize{9.4}{12.5}\selectfont\color{navy}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\para}{\par\vspace{2.8mm}}

@@ -16,7 +16,7 @@ reproduce:
 	$(PYTHON) learn.py
 	$(PYTHON) evaluate.py
 	$(PYTHON) audit.py
-	$(PYTHON) report.py
+	$(PYTHON) charts.py
 	$(PYTHON) overview.py
 	$(PYTHON) -m unittest -v
 
@@ -31,7 +31,6 @@ test:
 
 report:
 	$(PYTHON) report.py
-	$(PYTHON) overview.py
 
 check:
 	$(PYTHON) -m ruff check .
