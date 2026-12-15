@@ -1,0 +1,25 @@
+{
+  "nodes": 9339,
+  "edges": 17842,
+  "kinds": {
+    "Article": 609,
+    "Publisher": 49,
+    "Date": 61,
+    "Topic": 6,
+    "Entity": 8316,
+    "Author": 298
+  },
+  "relations": {
+    "PUBLISHED_BY": 609,
+    "PUBLISHED_ON": 609,
+    "IN_CATEGORY": 609,
+    "MENTIONS": 15474,
+    "WRITTEN_BY": 541
+  },
+  "windows": 9862,
+  "encoder_tokens": 1943574,
+  "body_tokens": 1394467,
+  "raw_facts": 6084,
+  "distinct": 5908,
+  "groups": 974
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiHop · Поиск по графу</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142942;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1170px,94%);margin:30px auto}header,.row,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin:0 0 15px}h1{font-size:30px;letter-spacing:-1px;margin:0}
+small,summary,label,.label{font-size:13px;font-weight:600;color:#52667c}h2{font-size:17px;margin:0 0 14px}
+section,article{background:white;border:1px solid #dfe5ec;border-radius:16px;padding:20px}
+button,select,textarea{font:inherit;border:1px solid #cad6df;background:white;border-radius:9px;padding:8px 13px;color:inherit}
+button,select,summary{cursor:pointer}button:hover,button.active{background:#e2f5ef;color:#006655;border-color:#138372}
+textarea{width:100%;margin:14px 0 8px;resize:vertical;min-height:96px;font-size:16px}
+#go{background:#007868;color:white;border:0;padding:11px 26px;margin-left:auto;font-weight:bold}
+.metrics{margin:18px 0;justify-content:space-around;background:#112940;color:#fff;padding:16px;border-radius:12px}
+.metrics b{font-size:23px;margin-right:5px}.metrics span{color:#c8dee9}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;gap:16px;align-items:start}
+a{color:#096858;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}article{margin-bottom:10px;padding:15px 18px}
+p{margin:7px 0;font-size:14px}svg{width:100%;font-size:12px}summary{margin-top:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#msg{color:#8f4c10}
+@media(max-width:850px){.grid{grid-template-columns:1fr}#go{margin-left:0}button{font-size:13px}main{margin:16px auto}}
+</style>
+<main><header><h1>MultiHop <span style="color:#007868">/</span> GraphRAG</h1><small>609 статей · 9 339 узлов · 17 842 связи</small></header>
+<section><div class="row" id="samples"></div>
+<textarea id="question" aria-label="Вопрос на английском"></textarea>
+<div class="row"><label>Поиск <select id="method"></select></label><label>Глубина выдачи <select id="k"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select></label>
+<button id="go">Найти источники</button></div><div id="msg" role="status"></div></section>
+<div id="result" aria-live="polite"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,txt,parent,cls){const node=document.createElement(tag);node.textContent=txt;parent.append(node);if(cls)node.className=cls;return node}
+function graph(r,parent){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),height=Math.max(r.docs.length,r.links.length)*35+20;
+ svg.setAttribute('viewBox','0 0 490 '+height);parent.append(svg);
+ function draw(tag,attrs,label){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(label)n.textContent=label;svg.append(n);return n}
+ const docY=id=>height*(r.docs.findIndex(d=>d.id===id)+.5)/r.docs.length;
+ r.links.forEach((v,i)=>{let y=27+i*35;v.ids.forEach(id=>draw('path',{d:'M92 '+docY(id)+' C145 '+docY(id)+' 130 '+y+' 185 '+y,fill:'none',stroke:v.ids.length>1?'#149684':'#c3d1db','stroke-width':v.ids.length>1?1.9:1}));
+ draw('rect',{x:185,y:y-14,width:300,height:28,rx:6,fill:v.rel==='MENTIONS'?'#dff4ef':'#eaf0f9'});
+ draw('text',{x:195,y:y+4,fill:'#425871','font-size':10},v.rel);
+ const t=draw('text',{x:285,y:y+4,fill:'#12293c'},v.label.length>26?v.label.slice(0,24)+'…':v.label);
+ const title=document.createElementNS(ns,'title');title.textContent=v.label;t.append(title)});
+ r.docs.forEach(d=>{let y=docY(d.id);draw('rect',{x:4,y:y-14,rx:7,width:89,height:28,fill:'#193650'});draw('text',{x:48,y:y+4,'text-anchor':'middle',fill:'white'},'Статья '+d.id)})
+}
+async function run(){
+ $('go').disabled=true;$('msg').textContent='Идёт поиск…';const out=$('result');out.replaceChildren();
+ try{
+ const res=await fetch('/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('question').value,k:+$('k').value,method:$('method').value})});
+ if(!res.ok)throw Error('Проверьте вопрос и параметры поиска.');
+ const r=await res.json();$('msg').textContent='';let row=el('div','',out,'metrics');
+ for(const [name,n] of [['статей',r.docs.length],['токенов промпта',r.tokens],['токенов BGE',r.encoder],['P(null)',r.p_null===null?'—':r.p_null.toFixed(4)]]){let box=el('div','',row);el('b',n,box);el('span',name,box)}
+ const grid=el('div','',out,'grid'),panel=el('section','',grid),list=el('div','',grid);
+ if(!r.stop){el('h2','Связи найденных статей',panel);graph(r,panel);el('small','Бирюзовые линии соединяют статьи с общими узлами. Показана часть связей.',panel)}
+ else{el('h2','Недостаточно данных',panel);el('p','Вероятность отсутствия ответа достигла порога 0,60. Поиск остановлен до запуска энкодера и сборки контекста.',panel)}
+ for(const d of r.docs){const card=el('article','',list);el('div','['+d.id+']  '+d.source+'  ·  '+d.date,card,'label');let a=el('a',d.title,card);a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';el('p',d.line.split(' | ').slice(2).join(' | '),card)}
+ if(r.gold){let info=el('details','',panel);el('summary','Сверить с разметкой после поиска',info);el('p','Вопрос №'+r.id+' · блок '+r.fold+' · статьи '+(r.gold.join(', ')||'отсутствуют')+' · Recall '+(r.recall===null?'—':r.recall.toFixed(3)),info);if(r.total)el('p','Фактов дословно в отрывках: '+r.covered+' из '+r.total,info);el('p','Эталонный ответ из датасета: '+r.reference,info)}
+ if(r.prompt){let det=el('details','',panel);el('summary','Текст промпта',det);el('pre',r.prompt,det)}
+ }catch(e){$('msg').textContent=e.message}finally{$('go').disabled=false}
+}
+$('go').onclick=run;
+fetch('/examples').then(r=>r.json()).then(data=>{
+ for(const m of data.methods)$('method').add(new Option(m,m,m==='Full stop',m==='Full stop'));
+ for(const [name,text] of Object.entries(data.examples)){const b=el('button',name==='miss'?'Пример ошибки':name+'_query',$('samples'));b.onclick=()=>{$('question').value=text;run()}}
+ $('question').value=data.examples.comparison;run()
+})
+</script></html>
