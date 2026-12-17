@@ -1,14 +1,5 @@
 ![GraphRAG на MultiHopRAG. Связи статей TechCrunch, CNBC и The Verge через FTX, SBF и Bahamas](results/overview.png)
 
-<p align="center">
-  <a href="results/report.pdf"><strong>Отчёт PDF</strong></a> ·
-  <a href="https://www.overleaf.com/docs?engine=xelatex&amp;snip_uri=https%3A%2F%2Fraw.githubusercontent.com%2Flilnacl%2Fmultihop-graphrag%2Fmain%2Fresults%2Foverleaf.zip"><strong>Открыть в Overleaf</strong></a> ·
-  <a href="#запуск">Запуск</a> ·
-  <a href="results/metrics.csv">105 измерений</a> ·
-  <a href="results/evidence.csv">Проверка фактов</a> ·
-  <a href="results/audit.csv">Контроль по статьям</a>
-</p>
-
 # GraphRAG на MultiHopRAG
 
 Гибридный поиск по 609 англоязычным новостным статьям. BM25 и BGE находят кандидатов, граф связывает публикации через общие сущности, а ранжировщик учитывает издание и дату. В эксперименте сравниваются 21 режим поиска и сжатия при пяти значениях k.
