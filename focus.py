@@ -138,8 +138,8 @@ def run():
                 if not strict and name == "Focus":
                     joblib.dump(model, DATA / f"focus{j}.bin")
                 print(strict, j, flush=True)
-            if not strict and name == "Focus":
-                np.save(DATA / "focus.npy", out)
+            if name == "Focus":
+                np.save(DATA / ("focus_strict.npy" if strict else "focus.npy"), out)
             values = []
             for i, ids in enumerate(np.argsort(-out, axis=1, kind="stable")[:, :10]):
                 if not rows[i]["gold"]:

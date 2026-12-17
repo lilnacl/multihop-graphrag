@@ -117,8 +117,8 @@ def draw():
         "recall",
         [
             ("Focus auto", 10, -79, -2),
-            ("Focus stop", 5, -90, 12),
-            ("Focus stop", 10, 17, -4),
+            ("Transfer compact", 5, -110, 10),
+            ("Transfer compact", 10, 17, -4),
             ("BGE chunk", 5, -20, 16),
             ("BM25", 5, 22, -9),
             ("Graph", 5, 10, -16),

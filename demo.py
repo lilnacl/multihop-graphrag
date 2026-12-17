@@ -27,6 +27,7 @@ class Demo:
         self.models = [joblib.load(DATA / f"fold{j}.bin") for j in range(5)]
         self.focus = Focus(self.index)
         for j, model in enumerate(self.models):
+            model["Transfer"] = joblib.load(DATA / f"transfer{j}.bin")
             model["Focus"] = joblib.load(DATA / f"focus{j}.bin")
         self.encoder = None
         self.qs = load("MultiHopRAG.json")
@@ -49,15 +50,20 @@ class Demo:
                     self.encoder = Encoder()
                 vector, enc = self.encoder.query(text)
                 X, _, s, ss, chunk = index.search(text, vector)
-            score = (
-                model[ranker]
-                .decision_function(self.focus.features(index, text, X))
-                .astype("float32")
-                if ranker == "Focus"
-                else model[ranker].decision_function(X[:, COLUMNS[ranker]])
-                if ranker in COLUMNS
-                else s[ranker]
-            )
+            if ranker in {"Focus", "Transfer"}:
+                score = (
+                    model["Focus"]
+                    .decision_function(self.focus.features(index, text, X))
+                    .astype("float32")
+                )
+                if ranker == "Transfer":
+                    score = model[ranker].predict(
+                        [text], vector[None, :], score[None, :]
+                    )[0]
+            elif ranker in COLUMNS:
+                score = model[ranker].decision_function(X[:, COLUMNS[ranker]])
+            else:
+                score = s[ranker]
             ids = prune(method, np.argsort(-score, kind="stable")[:k].tolist(), score)
             best = best_sentences(index, ss)
             chosen = select(index, ids, ss, best) if mode in FILTERED else None
@@ -118,7 +124,7 @@ class Demo:
             for r in [x for x in rows if x["rel"] == rel][:n]
         ]
 
-    def run(self, text, method="Focus stop", k=5):
+    def run(self, text, method="Transfer compact", k=5):
         i = self.lookup.get(text)
         fold = int(self.folds[i]) if i is not None else 0
         result = self.find(text, fold, method, k)
@@ -200,7 +206,7 @@ def main():
     parser.add_argument("--port", type=int, default=8090)
     parser.add_argument("--query")
     parser.add_argument("--id", type=int, choices=range(2556), metavar="0..2555")
-    parser.add_argument("--method", choices=METHODS, default="Focus stop")
+    parser.add_argument("--method", choices=METHODS, default="Transfer compact")
     parser.add_argument("-k", type=int, choices=[1, 2, 3, 5, 10], default=5)
     args = parser.parse_args()
     demo = Demo()

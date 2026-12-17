@@ -15,6 +15,9 @@ from learn import THRESHOLD
 
 # ranker, context, abstention, dense encoder
 METHODS = {
+    "Transfer": ("Transfer", "1", False, True),
+    "Transfer stop": ("Transfer", "1", True, True),
+    "Transfer compact": ("Transfer", "compact", True, True),
     "Focus": ("Focus", "1", False, True),
     "Focus stop": ("Focus", "1", True, True),
     "BGE chunk": ("BGE", "chunk", False, True),
@@ -117,18 +120,16 @@ def evaluate():
     best = feat["best"]
     chunk = np.load(DATA / "chunks.npy", mmap_mode="r")
     enc = np.load(DATA / "queries.npz")["tokens"]
-    focus = np.load(DATA / "focus.npy")
-    top = {
-        s: np.argsort(
-            -(focus if s == "Focus" else pred[s] if s in pred else feat[s]),
-            axis=1,
-            kind="stable",
-        )[:, :10]
-        for s, _, _, _ in METHODS.values()
-    }
+    top = {}
+    for s in dict.fromkeys(m[0] for m in METHODS.values()):
+        if s in {"Focus", "Transfer"}:
+            scores = np.load(DATA / f"{s.lower()}.npy")
+        else:
+            scores = pred[s] if s in pred else feat[s]
+        top[s] = np.argsort(-scores, axis=1, kind="stable")[:, :10]
     prob = pred["prob"]
     logits = {s: pred[s] for s in ["Full", "Lite"]}
-    logits["Focus"] = focus
+    logits["Focus"] = np.load(DATA / "focus.npy")
     rows = {(m, k): np.zeros((len(qs), 7)) for m in METHODS for k in KS}
     traces = []
     evidence = {m: [] for m in METHODS}
@@ -240,6 +241,7 @@ def evaluate():
     sizes = np.bincount(groups)[draws].sum(axis=1)
     contrasts = []
     for left, right in [
+        ("Transfer compact", "Focus stop"),
         ("Focus", "Full"),
         ("Focus stop", "Full stop"),
         ("Hybrid", "RRF"),

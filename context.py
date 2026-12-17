@@ -74,6 +74,9 @@ FILTERED = {"filtered", "filtered3", "adaptive"}
 
 
 def passage(index, doc, mode, best, chunk, chosen, score):
+    if mode == "compact":
+        # Drop header separators only. Keep the document ID, date and text.
+        return excerpt(index, doc, "1", best, chunk).replace(" | ", " ", 2)
     if mode in FILTERED:
         count = quota(score) if mode == "adaptive" else 3 if mode == "filtered3" else 1
         return excerpt(index, doc, str(count), chosen, chunk)

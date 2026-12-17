@@ -57,7 +57,7 @@ async function run(){
 }
 $('go').onclick=run;
 fetch('/examples').then(r=>r.json()).then(data=>{
- for(const m of data.methods)$('method').add(new Option(m,m,m==='Focus stop',m==='Focus stop'));
+ for(const m of data.methods)$('method').add(new Option(m,m,m==='Transfer compact',m==='Transfer compact'));
  for(const [name,text] of Object.entries(data.examples)){const b=el('button',name==='miss'?'Пример ошибки':name+'_query',$('samples'));b.onclick=()=>{$('question').value=text;run()}}
  $('question').value=data.examples.comparison;run()
 })

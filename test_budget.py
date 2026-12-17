@@ -12,7 +12,7 @@ class BudgetTests(unittest.TestCase):
 
     def test_examples(self):
         for options, method, k in [
-            ({}, "Focus stop", "5"),
+            ({}, "Transfer compact", "5"),
             ({"metric": "fact"}, "Full filtered 3", "2"),
             ({"no_bge": True}, "Lite stop", "5"),
         ]:
@@ -24,9 +24,9 @@ class BudgetTests(unittest.TestCase):
         self.assertIsNone(choose(self.rows, 50))
 
     def test_abstention(self):
-        self.assertEqual(choose(self.rows, 600)["method"], "Focus")
+        self.assertEqual(choose(self.rows, 600)["method"], "Transfer")
         self.assertEqual(
-            choose(self.rows, 600, require_stop=True)["method"], "Focus stop"
+            choose(self.rows, 600, require_stop=True)["method"], "Transfer compact"
         )
 
     def test_ties_and_limit(self):

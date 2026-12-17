@@ -202,3 +202,25 @@ class AdditionalChecks(unittest.TestCase):
                     [float(r[k]) for k in ("recall5", "hit5", "mrr5", "all5")],
                 )
         self.assertFalse(groups)
+
+    def test_transfer_quality_and_budget(self):
+        with (OUT / "metrics.csv").open() as fp:
+            results = {r["method"]: r for r in csv.DictReader(fp) if r["k"] == "5"}
+        baseline = results["Focus stop"]
+        compact = results["Transfer compact"]
+        self.assertGreaterEqual(float(compact["recall"]), 0.95)
+        for key in ["prompt", "encoder"]:
+            self.assertLessEqual(float(compact[key]), float(baseline[key]))
+        for key in ["recall", "hit", "all", "mrr", "fact", "encoder", "tp", "fp"]:
+            self.assertEqual(compact[key], results["Transfer stop"][key])
+        with (OUT / "rankings.jsonl").open() as fp:
+            rows = [json.loads(line) for line in fp]
+        values = [
+            metrics([] if r["p_null"] >= 0.6 else r["Transfer"][:5], set(r["gold"]))
+            for r in rows
+            if r["gold"]
+        ]
+        np.testing.assert_allclose(
+            np.mean(values, axis=0),
+            [float(compact[k]) for k in ("recall", "hit", "mrr", "all")],
+        )

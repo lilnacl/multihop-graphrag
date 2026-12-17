@@ -15,6 +15,7 @@ reproduce:
 	$(PYTHON) prepare.py
 	$(PYTHON) learn.py
 	$(PYTHON) focus.py
+	$(PYTHON) transfer.py
 	$(PYTHON) evaluate.py
 	$(PYTHON) audit.py
 	$(PYTHON) charts.py
@@ -23,6 +24,7 @@ reproduce:
 
 focus:
 	$(PYTHON) focus.py
+	$(PYTHON) transfer.py
 	$(PYTHON) evaluate.py
 	$(PYTHON) charts.py
 
