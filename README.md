@@ -173,7 +173,7 @@ make strict
 
 [PDF](results/report.pdf) · [Проект для Overleaf](results/overleaf.zip) · [Исходники XeLaTeX](report/main.tex)
 
-В архив входят девять разделов отчёта, шрифты DejaVu Sans и редактируемые схемы TikZ. Основной файл — `main.tex`, компилятор — XeLaTeX. Команда `make report` обновляет графики из CSV, собирает архив и PDF. Для локальной сборки нужен Tectonic или latexmk с XeLaTeX.
+В трёхстраничном отчёте описаны граф знаний, гибридный поиск, устройство Transfer compact, примеры запросов и сравнение при разных бюджетах. Для Overleaf загрузите архив целиком. В нём лежат исходник `main.tex` и векторный график `pareto.pdf`. Для локальной сборки `make report` использует Tectonic или latexmk с XeLaTeX и обновляет график по CSV.
 
 ## Запуск
 

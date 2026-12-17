@@ -112,19 +112,89 @@ def scatter(key, labels, limits):
     plt.close(fig)
 
 
-def draw():
-    scatter(
-        "recall",
-        [
-            ("Focus auto", 10, -79, -2),
-            ("Transfer compact", 5, -110, 10),
-            ("Transfer compact", 10, 17, -4),
-            ("BGE chunk", 5, -20, 16),
-            ("BM25", 5, 22, -9),
-            ("Graph", 5, 10, -16),
-        ],
-        (0.14, 1.04),
+def recall_chart():
+    rows = read("metrics.csv")
+    front = read("pareto_recall.csv")
+    fig, ax = plt.subplots(figsize=(11, 4.35))
+    fig.subplots_adjust(left=0.077, right=0.984, bottom=0.18, top=0.858)
+    ax.set_xscale("log")
+    ax.set_xlim(95, 2100)
+    ax.set_ylim(0.17, 1.10)
+    ticks = [100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000]
+    ax.set_xticks(ticks, labels=list(map(str, ticks)))
+    ax.minorticks_off()
+    ax.set_yticks([i / 10 for i in range(2, 11)])
+    ax.yaxis.set_major_formatter(PercentFormatter(1, 0))
+    ax.set_axisbelow(True)
+    ax.grid(color="#dde4ea", lw=0.75)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.tick_params(length=0, pad=6, labelsize=11)
+    ax.set_ylabel("Recall@k", fontsize=12)
+    ax.set_xlabel(
+        "Средняя длина промпта, токены (логарифмическая шкала)", fontsize=11, labelpad=7
     )
+    for k, color, shape in zip(
+        [1, 2, 3, 5, 10],
+        ["#8b64b3", "#2889af", "#4562ba", "#d76316", "#ad406d"],
+        ["o", "s", "^", "D", "v"],
+        strict=True,
+    ):
+        group = [r for r in rows if r["k"] == k]
+        ax.scatter(
+            [r["prompt"] for r in group],
+            [r["recall"] for r in group],
+            s=40,
+            color=color,
+            marker=shape,
+            edgecolor="white",
+            lw=0.5,
+            label=f"k = {k}",
+            zorder=3,
+        )
+    ax.plot(
+        [r["prompt"] for r in front],
+        [r["recall"] for r in front],
+        lw=2.3,
+        color=TEAL,
+        label="Граница Парето",
+    )
+    ax.legend(
+        ncol=6,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        frameon=False,
+        fontsize=11,
+        columnspacing=1.5,
+    )
+    for method, k, title, x, y, color in [
+        ("Transfer compact", 5, "Transfer compact · 95,49% / 273", 130, 1.054, TEAL),
+        ("Transfer compact", 10, "Transfer compact · 98,72% / 478", 635, 1.054, TEAL),
+        ("Transfer compact", 3, "k=3 · 87,86% / 190", 105, 0.816, TEAL),
+        ("Hybrid", 5, "Гибрид · 80,73% / 315", 410, 0.798, AMBER),
+        ("BM25", 5, "BM25 · 72,33% / 321", 410, 0.72, AMBER),
+        ("BGE chunk", 5, "BGE · 67,42% / 957", 840, 0.51, AMBER),
+        ("BGE", 5, "BGE со сжатием · 67,42% / 316", 350, 0.425, AMBER),
+    ]:
+        r = next(r for r in rows if r["method"] == method and r["k"] == k)
+        ax.annotate(
+            title,
+            (r["prompt"], r["recall"]),
+            xytext=(x, y),
+            color=color,
+            weight="bold",
+            fontsize=10.4,
+            va="center",
+            bbox={"fc": "white", "ec": "none", "pad": 1},
+            arrowprops={"arrowstyle": "-", "color": color, "lw": 1},
+        )
+    fig.savefig(OUT / "recall.png", dpi=220)
+    fig.savefig("report/pareto.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+
+
+def draw():
+    recall_chart()
     scatter(
         "fact",
         [
