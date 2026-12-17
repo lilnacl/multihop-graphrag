@@ -116,9 +116,9 @@ def draw():
     scatter(
         "recall",
         [
-            ("Full auto", 10, -79, -2),
-            ("Full wide", 10, -90, 12),
-            ("Full stop", 10, 17, -4),
+            ("Focus auto", 10, -79, -2),
+            ("Focus stop", 5, -90, 12),
+            ("Focus stop", 10, 17, -4),
             ("BGE chunk", 5, -20, 16),
             ("BM25", 5, 22, -9),
             ("Graph", 5, 10, -16),
@@ -130,7 +130,7 @@ def draw():
         [
             ("Full adaptive", 5, -100, 12),
             ("Full filtered 3", 10, -70, -21),
-            ("Full auto", 10, -75, 10),
+            ("Focus auto", 10, -75, 10),
             ("Full chunk", 5, -54, -20),
             ("BGE chunk", 5, 6, -14),
         ],

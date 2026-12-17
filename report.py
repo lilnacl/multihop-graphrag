@@ -55,8 +55,8 @@ def chart(metric):
     lines.extend(r"\fill[teal] " + point(r) + " circle (.8mm);" for r in front)
     tags = (
         [
-            ("Full wide", 10, 48, 55),
-            ("Full stop", 10, 119, 54),
+            ("Focus stop", 5, 48, 55),
+            ("Focus stop", 10, 119, 54),
             ("BM25", 5, 94, 37),
             ("BGE chunk", 5, 141, 31),
             ("Graph", 5, 81, 24),
@@ -65,7 +65,7 @@ def chart(metric):
         else [
             ("Full adaptive", 5, 61, 54),
             ("Full filtered 3", 10, 144, 46),
-            ("Full auto", 10, 41, 40),
+            ("Focus auto", 10, 41, 40),
             ("BGE chunk", 5, 142, 21),
         ]
     )

@@ -173,3 +173,32 @@ class AdditionalChecks(unittest.TestCase):
             original = results["Full 3", k]
             self.assertEqual(adaptive["recall"], original["recall"])
             self.assertLess(float(adaptive["prompt"]), float(original["prompt"]))
+
+    def test_focus_ablation(self):
+        rows = [
+            json.loads(line)
+            for line in (OUT / "rankings.jsonl").read_text().splitlines()
+        ]
+        expected = {r["id"] for r in rows if r["gold"]}
+        groups = {}
+        with (OUT / "focus_ranks.csv").open() as fp:
+            for r in csv.DictReader(fp):
+                key = r["strict"], r["model"]
+                i = int(r["id"])
+                ids = list(map(int, r["docs"].split()))
+                self.assertEqual(len(set(ids)), 10)
+                if key == ("False", "Focus"):
+                    self.assertEqual(ids, rows[i]["Focus"])
+                scores = groups.setdefault(key, {})
+                self.assertNotIn(i, scores)
+                scores[i] = metrics(ids[:5], set(rows[i]["gold"]))
+        self.assertEqual(len(groups), 4)
+        with (OUT / "focus.csv").open() as fp:
+            for r in csv.DictReader(fp):
+                scores = groups.pop((r["strict"], r["model"]))
+                self.assertEqual(set(scores), expected)
+                np.testing.assert_allclose(
+                    np.mean(list(scores.values()), axis=0),
+                    [float(r[k]) for k in ("recall5", "hit5", "mrr5", "all5")],
+                )
+        self.assertFalse(groups)

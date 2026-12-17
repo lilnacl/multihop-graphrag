@@ -13,6 +13,7 @@ from assets import DATA, load
 from context import FILTERED, passage, render, select, tokens
 from dense import Encoder
 from evaluate import METHODS, metrics, normalized, prune
+from focus import Focus
 from graph import norm, phrases
 from learn import COLUMNS, THRESHOLD
 from prepare import best_sentences
@@ -24,6 +25,9 @@ class Demo:
     def __init__(self):
         self.index = joblib.load(DATA / "index.bin")
         self.models = [joblib.load(DATA / f"fold{j}.bin") for j in range(5)]
+        self.focus = Focus(self.index)
+        for j, model in enumerate(self.models):
+            model["Focus"] = joblib.load(DATA / f"focus{j}.bin")
         self.encoder = None
         self.qs = load("MultiHopRAG.json")
         self.lookup = {row["query"]: i for i, row in enumerate(self.qs)}
@@ -46,7 +50,11 @@ class Demo:
                 vector, enc = self.encoder.query(text)
                 X, _, s, ss, chunk = index.search(text, vector)
             score = (
-                model[ranker].decision_function(X[:, COLUMNS[ranker]])
+                model[ranker]
+                .decision_function(self.focus.features(index, text, X))
+                .astype("float32")
+                if ranker == "Focus"
+                else model[ranker].decision_function(X[:, COLUMNS[ranker]])
                 if ranker in COLUMNS
                 else s[ranker]
             )
@@ -110,7 +118,7 @@ class Demo:
             for r in [x for x in rows if x["rel"] == rel][:n]
         ]
 
-    def run(self, text, method="Full stop", k=5):
+    def run(self, text, method="Focus stop", k=5):
         i = self.lookup.get(text)
         fold = int(self.folds[i]) if i is not None else 0
         result = self.find(text, fold, method, k)
@@ -192,7 +200,7 @@ def main():
     parser.add_argument("--port", type=int, default=8090)
     parser.add_argument("--query")
     parser.add_argument("--id", type=int, choices=range(2556), metavar="0..2555")
-    parser.add_argument("--method", choices=METHODS, default="Full stop")
+    parser.add_argument("--method", choices=METHODS, default="Focus stop")
     parser.add_argument("-k", type=int, choices=[1, 2, 3, 5, 10], default=5)
     args = parser.parse_args()
     demo = Demo()

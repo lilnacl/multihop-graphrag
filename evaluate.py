@@ -15,6 +15,8 @@ from learn import THRESHOLD
 
 # ranker, context, abstention, dense encoder
 METHODS = {
+    "Focus": ("Focus", "1", False, True),
+    "Focus stop": ("Focus", "1", True, True),
     "BGE chunk": ("BGE", "chunk", False, True),
     "BGE": ("BGE", "1", False, True),
     "BM25": ("BM25", "1", False, False),
@@ -33,9 +35,15 @@ METHODS = {
     "Full 3": ("Full", "3", True, True),
     "Full chunk": ("Full", "chunk", True, True),
 }
-CUTS = {"Lite auto": -2.0, "Full auto": -2.0, "Full tight": -1.0, "Full wide": -3.0}
+CUTS = {
+    "Focus auto": -2.0,
+    "Lite auto": -2.0,
+    "Full auto": -2.0,
+    "Full tight": -1.0,
+    "Full wide": -3.0,
+}
 for key in CUTS:
-    METHODS[key] = (key.split()[0], "1", True, key.startswith("Full"))
+    METHODS[key] = (key.split()[0], "1", True, not key.startswith("Lite"))
 
 
 def prune(name, ids, score):
@@ -109,14 +117,18 @@ def evaluate():
     best = feat["best"]
     chunk = np.load(DATA / "chunks.npy", mmap_mode="r")
     enc = np.load(DATA / "queries.npz")["tokens"]
+    focus = np.load(DATA / "focus.npy")
     top = {
-        s: np.argsort(-(pred[s] if s in pred else feat[s]), axis=1, kind="stable")[
-            :, :10
-        ]
+        s: np.argsort(
+            -(focus if s == "Focus" else pred[s] if s in pred else feat[s]),
+            axis=1,
+            kind="stable",
+        )[:, :10]
         for s, _, _, _ in METHODS.values()
     }
     prob = pred["prob"]
     logits = {s: pred[s] for s in ["Full", "Lite"]}
+    logits["Focus"] = focus
     rows = {(m, k): np.zeros((len(qs), 7)) for m in METHODS for k in KS}
     traces = []
     evidence = {m: [] for m in METHODS}
@@ -228,6 +240,8 @@ def evaluate():
     sizes = np.bincount(groups)[draws].sum(axis=1)
     contrasts = []
     for left, right in [
+        ("Focus", "Full"),
+        ("Focus stop", "Full stop"),
         ("Hybrid", "RRF"),
         ("Full", "Meta"),
         ("Meta", "Text"),
