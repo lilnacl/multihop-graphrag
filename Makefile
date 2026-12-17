@@ -3,7 +3,7 @@ export MPLCONFIGDIR := $(CURDIR)/.cache
 export LOKY_MAX_CPU_COUNT := 4
 export PYTHONUNBUFFERED := 1
 
-.PHONY: setup reproduce focus demo serve test report check
+.PHONY: setup reproduce strict focus demo serve test report check
 
 setup:
 	python3 -m venv .venv
@@ -18,9 +18,13 @@ reproduce:
 	$(PYTHON) transfer.py
 	$(PYTHON) evaluate.py
 	$(PYTHON) audit.py
+	$(PYTHON) strict.py
 	$(PYTHON) charts.py
 	$(PYTHON) overview.py
 	$(PYTHON) -m unittest -v
+
+strict:
+	$(PYTHON) strict.py
 
 focus:
 	$(PYTHON) focus.py
